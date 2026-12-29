@@ -49,11 +49,30 @@ spec:
       targetPort: 8000
 ```
 
-**Service 靠 label 找 Pod。** Service 的 `selector` 要和 Pod 的 `labels` 一樣（這裡是 `app: myapp`），寫錯了 Service 就找不到 Pod，是最常見的錯。
-
 `port` 是 Service 的 port，`targetPort` 是 container 的 port。cluster 裡同一個 namespace 的其他 Pod，用 `http://myapp` 就能連到。
 
-## 2.3 Service 的 type
+## 2.3 Label 和 Selector
+
+**label 是貼在物件上的 key-value 標籤，selector 是用標籤篩選的條件。Deployment 和 Service 都靠它們找到 Pod。**
+
+上面的範例裡，`app: myapp` 出現在三個地方：
+
+| 位置 | 用途 |
+|---|---|
+| Pod 的 `template.metadata.labels` | 幫 Pod 貼標籤 |
+| Deployment 的 `selector.matchLabels` | 認出哪些 Pod 歸它管 |
+| Service 的 `selector` | 決定流量送給哪些 Pod |
+
+最常見的錯是 Service 的 `selector` 和 Pod 的 label 沒對上：`apply` **不會報錯**，但 Service 找不到 Pod，就是連不到。Deployment 的 `matchLabels` 寫錯則會在 `apply` 時直接報錯。
+
+用 label 查 Pod：
+
+```bash
+kubectl get pods -l app=myapp    # 只列出有這個 label 的 Pod
+kubectl get pods --show-labels   # 列出每個 Pod 的 label
+```
+
+## 2.4 Service 的 type
 
 | type | 從哪裡連得到 |
 |---|---|
@@ -63,14 +82,14 @@ spec:
 
 對外的網站通常是 Ingress 加 `ClusterIP`。
 
-## 2.4 設定和機密
+## 2.5 設定和機密
 
 - **ConfigMap**：放一般設定，和 image 分開，同一個 image 就能用在不同環境。
 - **Secret**：放密碼、API key 等機密。**預設只是 base64 編碼，不是加密**，所以不要直接 commit 到 git。
 
 兩個都可以用環境變數或檔案的方式給 Pod 用。用環境變數的話，改完設定要重啟 Pod 才會生效。
 
-## 2.5 其他常見物件
+## 2.6 其他常見物件
 
 - **Namespace**：把 cluster 裡的資源分組隔開，像 dev 和 prod。
 - **PersistentVolumeClaim（PVC）**：跟 K8s 要一塊儲存空間，Pod 換掉資料還在。實際的那塊空間叫 PersistentVolume（PV）。
