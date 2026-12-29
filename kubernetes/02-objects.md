@@ -82,14 +82,44 @@ kubectl get pods --show-labels   # 列出每個 Pod 的 label
 
 對外的網站通常是 Ingress 加 `ClusterIP`。
 
-## 2.5 設定和機密
+## 2.5 Ingress 範例
+
+**依網域和路徑，把外面的 HTTP/HTTPS 流量轉給對應的 Service。** 接續 2.2 的 `myapp`：
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: myapp
+spec:
+  ingressClassName: nginx        # 用哪個 Ingress controller，看 cluster 裝的是哪個
+  rules:
+    - host: myapp.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix     # 這個路徑開頭的都符合
+            backend:
+              service:
+                name: myapp      # Service 的名稱
+                port:
+                  number: 80     # Service 的 port，不是 container 的 8000
+```
+
+使用者連 `http://myapp.example.com`，流量會這樣走：Ingress → Service `myapp:80` → Pod 的 `8000`。
+
+多個服務可以共用一個 Ingress，像 `/api` 轉給後端、`/` 轉給前端，不用每個服務都開一個 `LoadBalancer`。
+
+最常見的錯是 `port` 寫成 container 的 port。
+
+## 2.6 設定和機密
 
 - **ConfigMap**：放一般設定，和 image 分開，同一個 image 就能用在不同環境。
 - **Secret**：放密碼、API key 等機密。**預設只是 base64 編碼，不是加密**，所以不要直接 commit 到 git。
 
 兩個都可以用環境變數或檔案的方式給 Pod 用。用環境變數的話，改完設定要重啟 Pod 才會生效。
 
-## 2.6 其他常見物件
+## 2.7 其他常見物件
 
 - **Namespace**：把 cluster 裡的資源分組隔開，像 dev 和 prod。
 - **PersistentVolumeClaim（PVC）**：跟 K8s 要一塊儲存空間，Pod 換掉資料還在。實際的那塊空間叫 PersistentVolume（PV）。
