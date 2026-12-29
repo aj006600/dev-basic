@@ -12,7 +12,20 @@
 - **Pod**：K8s 最小的部署單位，裡面有一個或多個 container，通常是一個。同一個 Pod 的 container 共用網路，可以用 `localhost` 互連。
 - **registry**：放 image 的地方，node 從這裡拉 image。
 
-## 1.2 K8s 幫你做什麼
+## 1.2 control plane 和 node 的元件
+
+| 位置 | 元件 | 做什麼 |
+|---|---|---|
+| control plane | **API server** | 所有請求的入口，`kubectl` 和其他元件都透過它溝通 |
+| control plane | **etcd** | 存整個 cluster 的狀態 |
+| control plane | **scheduler** | 決定新的 Pod 要放在哪個 node |
+| control plane | **controller manager** | 持續比對實際狀態和想要的狀態，不一樣就修正 |
+| node | **kubelet** | 把分配到這個 node 的 Pod 跑起來，並回報狀態 |
+| node | **kube-proxy** | 設定網路規則，把連到 Service 的流量轉給 Pod |
+
+`kubectl apply` 一個 Deployment 之後：API server 把它存進 etcd → controller manager 建立 Pod 物件 → scheduler 選 node → 那個 node 的 kubelet 拉 image、啟動 container。
+
+## 1.3 K8s 幫你做什麼
 
 - **self-healing**：container 掛掉會重啟，Deployment 的 Pod 不見了會自動補一個新的。
 - **rolling update**：更新版本時逐步用新的 Pod 換掉舊的，服務不中斷。
@@ -21,7 +34,7 @@
 
 scaling 和 load balancing 不一樣：前者是**增減 Pod 的數量**，後者是**把流量分給現有的 Pod**。
 
-## 1.3 Pod 的狀態
+## 1.4 Pod 的狀態
 
 - **Pending**：還沒開始跑，可能在等資源，或還在拉 image。
 - **Running**：已經放到 node 上，至少一個 container 在跑。**不代表服務已經準備好**，要看 `READY` 欄位。

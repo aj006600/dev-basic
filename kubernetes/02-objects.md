@@ -12,6 +12,8 @@
 - **Service**：給一組 Pod 一個固定的位址，並把流量分給它們。Pod 換掉 IP 就變了，所以要透過 Service 連。
 - **Ingress**：HTTP/HTTPS 的對外入口，依網域或路徑把流量轉給不同的 Service。cluster 要先裝 Ingress controller 才會生效。
 
+Deployment 不是直接管 Pod，中間還有一層 **ReplicaSet**：Deployment → ReplicaSet → Pod。ReplicaSet 負責維持 Pod 的數量；每次改版，Deployment 會建一個新的 ReplicaSet，舊的縮到 0 但留著，所以能退版。平常不用自己建 ReplicaSet。
+
 ## 2.2 Deployment 加 Service 的最小範例
 
 ```yaml
@@ -73,4 +75,5 @@ spec:
 - **Namespace**：把 cluster 裡的資源分組隔開，像 dev 和 prod。
 - **PersistentVolumeClaim（PVC）**：跟 K8s 要一塊儲存空間，Pod 換掉資料還在。實際的那塊空間叫 PersistentVolume（PV）。
 - **StatefulSet**：類似 Deployment，但每個 Pod 有固定的名稱和自己的儲存空間，適合資料庫。
+- **Job** / **CronJob**：Job 跑一次性的工作，做完就結束，像資料庫 migration；CronJob 依排程定時建立 Job，像每天的備份。
 - **HPA（HorizontalPodAutoscaler）**：依 CPU 等用量自動增減 Pod 數量。
