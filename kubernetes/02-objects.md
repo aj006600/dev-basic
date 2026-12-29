@@ -1,0 +1,76 @@
+# 第 2 章 常用物件
+
+> **Deployment** 管 Pod，**Service** 給 Pod 固定的位址，**Ingress** 讓外面用網址連進來。先記住這三個。
+
+## 2.1 流量怎麼進來
+
+```text
+使用者 → Ingress → Service → Pod（由 Deployment 管理）
+```
+
+- **Deployment**：管理一組相同的 Pod，負責維持數量、更新版本和退版。平常不會直接建 Pod，而是建 Deployment。
+- **Service**：給一組 Pod 一個固定的位址，並把流量分給它們。Pod 換掉 IP 就變了，所以要透過 Service 連。
+- **Ingress**：HTTP/HTTPS 的對外入口，依網域或路徑把流量轉給不同的 Service。cluster 要先裝 Ingress controller 才會生效。
+
+## 2.2 Deployment 加 Service 的最小範例
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      containers:
+        - name: myapp
+          image: myapp:1.0
+          ports:
+            - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp
+spec:
+  selector:
+    app: myapp
+  ports:
+    - port: 80
+      targetPort: 8000
+```
+
+**Service 靠 label 找 Pod。** Service 的 `selector` 要和 Pod 的 `labels` 一樣（這裡是 `app: myapp`），寫錯了 Service 就找不到 Pod，是最常見的錯。
+
+`port` 是 Service 的 port，`targetPort` 是 container 的 port。cluster 裡同一個 namespace 的其他 Pod，用 `http://myapp` 就能連到。
+
+## 2.3 Service 的 type
+
+| type | 從哪裡連得到 |
+|---|---|
+| `ClusterIP`（預設） | 只有 cluster 裡面 |
+| `NodePort` | 外面用「node 的 IP:port」 |
+| `LoadBalancer` | 外面用雲端 load balancer 的位址 |
+
+對外的網站通常是 Ingress 加 `ClusterIP`。
+
+## 2.4 設定和機密
+
+- **ConfigMap**：放一般設定，和 image 分開，同一個 image 就能用在不同環境。
+- **Secret**：放密碼、API key 等機密。**預設只是 base64 編碼，不是加密**，所以不要直接 commit 到 git。
+
+兩個都可以用環境變數或檔案的方式給 Pod 用。用環境變數的話，改完設定要重啟 Pod 才會生效。
+
+## 2.5 其他常見物件
+
+- **Namespace**：把 cluster 裡的資源分組隔開，像 dev 和 prod。
+- **PersistentVolumeClaim（PVC）**：跟 K8s 要一塊儲存空間，Pod 換掉資料還在。實際的那塊空間叫 PersistentVolume（PV）。
+- **StatefulSet**：類似 Deployment，但每個 Pod 有固定的名稱和自己的儲存空間，適合資料庫。
+- **HPA（HorizontalPodAutoscaler）**：依 CPU 等用量自動增減 Pod 數量。
