@@ -30,7 +30,20 @@ three-way handshake：client 送 `SYN` → server 回 `SYN-ACK` → client 送 `
 | 瀏覽器 | 直接能用 | 不能直接用，要透過 gRPC-Web |
 | 適合 | 對外的 API | 內部服務之間，要求低 latency |
 
-## 3.3 SSE 和 WebSocket
+## 3.3 資料格式：JSON、Protobuf、Avro
+
+**JSON 看得懂、最通用；Protobuf 和 Avro 是 binary，比較小，而且要先用 schema 定義欄位和 type。**
+
+| | JSON | Protobuf | Avro |
+|---|---|---|---|
+| 格式 | 文字 | binary | binary |
+| schema | 不強制 | 必須有，寫在 `.proto` | 必須有，用 JSON 寫 |
+| 大小 | 較大，每筆都帶欄位名稱 | 小 | 小 |
+| 常見搭配 | REST API | gRPC | Kafka、data pipeline |
+
+Kafka 常搭配 Avro，因為 message 量很大，省空間的效果明顯；有 schema 也能確保送和收的兩邊對欄位的認知一致。代價是看不懂原始內容，要先 decode。
+
+## 3.4 SSE 和 WebSocket
 
 **一般的 HTTP 是 client 問一次、server 答一次。server 要持續推資料給瀏覽器時，就用 SSE 或 WebSocket。**
 
@@ -43,7 +56,7 @@ three-way handshake：client 送 `SYN` → server 回 `SYN-ACK` → client 送 `
 
 LLM 逐字輸出常用 SSE：使用者送出問題後，只需要 server 一直把文字推回來，單向就夠了，也比 WebSocket 簡單。
 
-## 3.4 Synchronous call 和 message queue
+## 3.5 Synchronous call 和 message queue
 
 | | synchronous call（REST、gRPC） | message queue（RabbitMQ、Kafka、NATS） |
 |---|---|---|
@@ -54,7 +67,7 @@ LLM 逐字輸出常用 SSE：使用者送出問題後，只需要 server 一直�
 
 **pub/sub**：publisher 把 message 發到某個 topic，有訂閱的 subscriber 都會收到，雙方不需要知道對方是誰。
 
-## 3.5 RabbitMQ、Kafka 和 NATS
+## 3.6 RabbitMQ、Kafka 和 NATS
 
 **RabbitMQ 像待辦清單，做完就劃掉；Kafka 像日誌本，讀完還留著；NATS 主打輕量、低 latency。**
 
@@ -67,7 +80,7 @@ LLM 逐字輸出常用 SSE：使用者送出問題後，只需要 server 一直�
 
 基本的 NATS（Core NATS）只送給當下在線的 subscriber，**離線時的 message 就收不到了**。不能遺失的 message 要用 JetStream。
 
-## 3.6 Message 會不會重複
+## 3.7 Message 會不會重複
 
 - **at-most-once**：最多送一次，可能遺失。Core NATS 是這種。
 - **at-least-once**：至少送一次，不會遺失但**可能重複**。最常用。

@@ -37,5 +37,6 @@
 | 2 | [Async 與 high concurrency](backend/02-async-and-concurrency.md) |
 | 3 | [服務之間的溝通](backend/03-service-communication.md) |
 | 4 | [Redis](backend/04-redis.md) |
+| 5 | [安全基礎](backend/05-security-basics.md) |
 
 先讀 Docker 再讀 Kubernetes。時間不夠的話，先看兩邊的第 1 章和最後一章的問題排除。後端可以單獨讀。
