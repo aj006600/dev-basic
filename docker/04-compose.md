@@ -51,10 +51,7 @@ volumes:
 
 **只寫 `depends_on: [db]`，只會等 container 啟動，不會等裡面的服務準備好。** 要等它真的能用，就搭配 `healthcheck` 和 `condition: service_healthy`。
 
-- **interval**：每隔多久檢查一次。
-- **timeout**：一次檢查最多等多久。
-- **retries**：連續失敗幾次算 unhealthy。
-- **start_period**：啟動的緩衝時間，這段時間內失敗不算次數。載入很慢的服務（像 LLM）要設長一點。
+`start_period` 是啟動的緩衝時間，這段時間內失敗不算次數。載入很慢的服務（像 LLM）要設長一點。
 
 `depends_on` 只在執行 `docker compose up` 這類指令時有用。機器重開後，container 是 Docker 依 `restart` 設定拉起來的，不會照這個順序，所以程式自己也要能 retry。
 

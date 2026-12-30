@@ -32,10 +32,5 @@
 | `Permission denied`（mount 資料夾） | container 的使用者沒有那個資料夾的 permission | `ls -ln` 看擁有者，再調整資料夾 permission 或 container 的使用者 |
 | `no space left on device` | 硬碟滿了 | `docker system df` 看誰占空間，`docker system prune` 清掉沒在用的 |
 | `exec format error` | image 的 CPU architecture 和機器不同，像 Mac（ARM）build 的拿到 x86 跑 | build 時加 `--platform linux/amd64` |
-| `could not select device driver`（用 GPU 時） | host 沒裝好 NVIDIA Container Toolkit | 先在 host 跑 `nvidia-smi` 確認驅動，再安裝 Toolkit |
 
 `docker system prune` 會刪掉所有停止的 container，執行前先確認沒有要留的。
-
-## 5.6 container 連不到外網
-
-公司內網很常見，通常是 DNS 或 proxy。先在 container 裡連一個外部網址看 error message；需要 proxy 的話，把 `HTTP_PROXY`、`HTTPS_PROXY` 傳進 container，內部位址放進 `NO_PROXY`。

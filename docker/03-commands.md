@@ -8,12 +8,7 @@
 - **images**：列出本機的 image。
 - **pull** / **push**：從 registry 下載，或上傳到 registry。
 - **rmi**：刪除 image。
-- **save** / **load**：把 image 匯出成檔案，再到另一台機器載入。用在沒有外網的環境：
-
-```bash
-docker save -o myapp.tar myapp:1.0    # 在有網路的機器匯出
-docker load -i myapp.tar              # 在沒網路的機器載入
-```
+- **save** / **load**：把 image 匯出成檔案，再到另一台機器載入，用在沒有外網的環境。
 
 ## 3.2 container
 
