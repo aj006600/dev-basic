@@ -38,4 +38,4 @@ resources:
 ```
 
 - **requests**：保留給 container 的資源，K8s 用它決定 Pod 放得進哪個 node。每個 node 都不夠放，Pod 就會停在 `Pending`。
-- **limits**：能用的上限。**CPU 超過會變慢，記憶體超過會被砍掉（OOMKilled）。**
+- **limits**：能用的上限。**CPU 超過會變慢，memory 超過會被砍掉（OOMKilled）。**

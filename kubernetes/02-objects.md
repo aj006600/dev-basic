@@ -8,11 +8,11 @@
 使用者 → Ingress → Service → Pod（由 Deployment 管理）
 ```
 
-- **Deployment**：管理一組相同的 Pod，負責維持數量、更新版本和退版。平常不會直接建 Pod，而是建 Deployment。
+- **Deployment**：管理一組相同的 Pod，負責維持數量、更新版本和 rollback。平常不會直接建 Pod，而是建 Deployment。
 - **Service**：給一組 Pod 一個固定的位址，並把流量分給它們。Pod 換掉 IP 就變了，所以要透過 Service 連。
-- **Ingress**：HTTP/HTTPS 的對外入口，依網域或路徑把流量轉給不同的 Service。cluster 要先裝 Ingress controller 才會生效。
+- **Ingress**：HTTP/HTTPS 的對外入口，依 domain 或 path 把流量轉給不同的 Service。cluster 要先裝 Ingress controller 才會生效。
 
-Deployment 不是直接管 Pod，中間還有一層 **ReplicaSet**：Deployment → ReplicaSet → Pod。ReplicaSet 負責維持 Pod 的數量；每次改版，Deployment 會建一個新的 ReplicaSet，舊的縮到 0 但留著，所以能退版。平常不用自己建 ReplicaSet。
+Deployment 不是直接管 Pod，中間還有一層 **ReplicaSet**：Deployment → ReplicaSet → Pod。ReplicaSet 負責維持 Pod 的數量；每次改版，Deployment 會建一個新的 ReplicaSet，舊的縮到 0 但留著，所以能 rollback。平常不用自己建 ReplicaSet。
 
 ## 2.2 Deployment 加 Service 的最小範例
 
@@ -53,13 +53,13 @@ spec:
 
 ## 2.3 Label 和 Selector
 
-**label 是貼在物件上的 key-value 標籤，selector 是用標籤篩選的條件。Deployment 和 Service 都靠它們找到 Pod。**
+**label 是貼在物件上的 key-value，selector 是用 label 篩選的條件。Deployment 和 Service 都靠它們找到 Pod。**
 
 上面的範例裡，`app: myapp` 出現在三個地方：
 
 | 位置 | 用途 |
 |---|---|
-| Pod 的 `template.metadata.labels` | 幫 Pod 貼標籤 |
+| Pod 的 `template.metadata.labels` | 幫 Pod 貼 label |
 | Deployment 的 `selector.matchLabels` | 認出哪些 Pod 歸它管 |
 | Service 的 `selector` | 決定流量送給哪些 Pod |
 
@@ -84,7 +84,7 @@ kubectl get pods --show-labels   # 列出每個 Pod 的 label
 
 ## 2.5 Ingress 範例
 
-**依網域和路徑，把外面的 HTTP/HTTPS 流量轉給對應的 Service。** 接續 2.2 的 `myapp`：
+**依 domain 和 path，把外面的 HTTP/HTTPS 流量轉給對應的 Service。** 接續 2.2 的 `myapp`：
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -115,14 +115,14 @@ spec:
 ## 2.6 設定和機密
 
 - **ConfigMap**：放一般設定，和 image 分開，同一個 image 就能用在不同環境。
-- **Secret**：放密碼、API key 等機密。**預設只是 base64 編碼，不是加密**，所以不要直接 commit 到 git。
+- **Secret**：放密碼、API key 等機密。**預設只是 base64 encoding，不是 encryption**，所以不要直接 commit 到 git。
 
-兩個都可以用環境變數或檔案的方式給 Pod 用。用環境變數的話，改完設定要重啟 Pod 才會生效。
+兩個都可以用 environment variable 或檔案的方式給 Pod 用。用 environment variable 的話，改完設定要重啟 Pod 才會生效。
 
 ## 2.7 其他常見物件
 
 - **Namespace**：把 cluster 裡的資源分組隔開，像 dev 和 prod。
-- **PersistentVolumeClaim（PVC）**：跟 K8s 要一塊儲存空間，Pod 換掉資料還在。實際的那塊空間叫 PersistentVolume（PV）。
-- **StatefulSet**：類似 Deployment，但每個 Pod 有固定的名稱和自己的儲存空間，適合資料庫。
-- **Job** / **CronJob**：Job 跑一次性的工作，做完就結束，像資料庫 migration；CronJob 依排程定時建立 Job，像每天的備份。
+- **PersistentVolumeClaim（PVC）**：跟 K8s 要一塊 storage，Pod 換掉資料還在。實際的那塊空間叫 PersistentVolume（PV）。
+- **StatefulSet**：類似 Deployment，但每個 Pod 有固定的名稱和自己的 storage，適合資料庫。
+- **Job** / **CronJob**：Job 跑一次性的工作，做完就結束，像資料庫 migration；CronJob 依 schedule 定時建立 Job，像每天的備份。
 - **HPA（HorizontalPodAutoscaler）**：依 CPU 等用量自動增減 Pod 數量。

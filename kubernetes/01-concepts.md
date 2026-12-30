@@ -7,7 +7,7 @@
 **cluster 裡有很多 node，node 上跑 Pod，Pod 裡面是 container。**
 
 - **cluster**：一整組由 K8s 管理的機器。
-- **control plane**：cluster 的大腦，接收 `kubectl` 送來的請求，決定 Pod 要跑在哪個 node，並維持想要的狀態。
+- **control plane**：cluster 的大腦，接收 `kubectl` 送來的 request，決定 Pod 要跑在哪個 node，並維持想要的狀態。
 - **node**（worker）：實際跑 Pod 的機器。
 - **Pod**：K8s 最小的部署單位，裡面有一個或多個 container，通常是一個。同一個 Pod 的 container 共用網路，可以用 `localhost` 互連。
 - **registry**：放 image 的地方，node 從這裡拉 image。
@@ -16,7 +16,7 @@
 
 | 位置 | 元件 | 做什麼 |
 |---|---|---|
-| control plane | **API server** | 所有請求的入口，`kubectl` 和其他元件都透過它溝通 |
+| control plane | **API server** | 所有 request 的入口，`kubectl` 和其他元件都透過它溝通 |
 | control plane | **etcd** | 存整個 cluster 的狀態 |
 | control plane | **scheduler** | 決定新的 Pod 要放在哪個 node |
 | control plane | **controller manager** | 持續比對實際狀態和想要的狀態，不一樣就修正 |

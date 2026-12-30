@@ -1,6 +1,6 @@
-# 第 2 章 Async 與高並發
+# 第 2 章 Async 與 high concurrency
 
-> 後端大部分的時間都在**等**：等資料庫、等外部 API、等 LLM。async 讓程式在等的時候先去處理別的請求。
+> 後端大部分的時間都在**等**：等資料庫、等外部 API、等 LLM。async 讓程式在等的時候先去處理別的 request。
 
 ## 2.1 先懂兩件事
 
@@ -44,29 +44,29 @@ asyncio.run(main())
 
 ## 2.3 最常見的錯：卡住 event loop
 
-**在 `async def` 裡用了不能 `await` 的等待，整個 event loop 都會停住，其他請求也跟著等。**
+**在 `async def` 裡用了不能 `await` 的等待，整個 event loop 都會停住，其他 request 也跟著等。**
 
 | 會卡住 | 改用 |
 |---|---|
 | `time.sleep(1)` | `await asyncio.sleep(1)` |
 | `requests.get(url)` | `httpx.AsyncClient` 的 `await client.get(url)` |
-| 同步的 DB driver | async 的 driver |
+| synchronous 的 DB driver | async 的 driver |
 
 找不到 async 版本時，用 `await asyncio.to_thread(func)` 丟到別的 thread 跑。在 FastAPI 也可以把 endpoint 寫成一般的 `def`，FastAPI 會自動放到 thread pool 執行。
 
 ## 2.4 throughput 和 latency
 
-- **latency**：一個請求要等多久。常看 **p95、p99**：p95 是 200 ms，代表 95% 的請求在 200 ms 內完成。平均值會蓋掉少數很慢的請求。
-- **throughput**：單位時間能處理多少請求，常用 QPS 或 RPS 表示。
+- **latency**：一個 request 要等多久。常看 **p95、p99**：p95 是 200 ms，代表 95% 的 request 在 200 ms 內完成。平均值會蓋掉少數很慢的 request。
+- **throughput**：單位時間能處理多少 request，常用 QPS 或 RPS 表示。
 
-async 主要提升的是 **throughput**。單一個 LLM 呼叫要 3 秒，用了 async 還是 3 秒，但等的時候可以處理別的請求。
+async 主要提升的是 **throughput**。單一個 LLM 呼叫要 3 秒，用了 async 還是 3 秒，但等的時候可以處理別的 request。
 
 ## 2.5 流量變大怎麼辦
 
-先量出瓶頸在哪，再選做法：
+先量出 bottleneck 在哪，再選做法：
 
 - **cache**：常讀的資料放 Redis，少查 DB，見[第 4 章](04-redis.md)。
-- **connection pool**：重複使用已經建好的 DB 連線，不用每次重新連，也能限制連線數，避免把 DB 塞爆。
-- **水平擴充**：多開 worker 或機器，前面用 load balancer 分流量。前提是服務要 stateless。
+- **connection pool**：重複使用已經建好的 DB connection，不用每次重新連，也能限制 connection 數量，避免把 DB 塞爆。
+- **horizontal scaling**：多開 worker 或機器，前面用 load balancer 分流量。前提是服務要 stateless。
 - **message queue**：很慢的工作先放進 queue，馬上回應使用者，再由背景的 worker 慢慢處理。
-- **timeout 和 rate limit**：外部呼叫一定要設 timeout，避免一個慢的服務拖垮自己；用 rate limit 擋掉過量的請求。
+- **timeout 和 rate limit**：外部呼叫一定要設 timeout，避免一個慢的服務拖垮自己；用 rate limit 擋掉過量的 request。

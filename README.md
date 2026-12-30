@@ -34,7 +34,7 @@
 | 章 | 內容 |
 |---:|---|
 | 1 | [REST API](backend/01-rest-api.md) |
-| 2 | [Async 與高並發](backend/02-async-and-concurrency.md) |
+| 2 | [Async 與 high concurrency](backend/02-async-and-concurrency.md) |
 | 3 | [服務之間的溝通](backend/03-service-communication.md) |
 | 4 | [Redis](backend/04-redis.md) |
 

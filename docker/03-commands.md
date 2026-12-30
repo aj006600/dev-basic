@@ -25,10 +25,10 @@ docker run -d --name myapp -p 8080:8000 -e LOG_LEVEL=info myapp:1.0
 |---|---|
 | `-d` | 背景執行 |
 | `--name` | 取名字 |
-| `-p 8080:8000` | **主機 port:container port** |
-| `-e` | 設環境變數 |
+| `-p 8080:8000` | **host port:container port** |
+| `-e` | 設 environment variable |
 | `-v` | 掛 volume 或資料夾 |
-| `--gpus all` | 使用主機的 NVIDIA GPU |
+| `--gpus all` | 使用 host 的 NVIDIA GPU |
 
 - **stop** / **start**：停止和重新啟動，container 還在。
 - **rm**：刪除 container。
@@ -38,5 +38,5 @@ docker run -d --name myapp -p 8080:8000 -e LOG_LEVEL=info myapp:1.0
 - **ps**：列出執行中的 container，加 `-a` 連停掉的也列出來。主要看 `STATUS` 和 `PORTS`。
 - **logs**：看 container 的輸出，加 `-f` 持續追蹤。
 - **exec**：在執行中的 container 裡執行指令，像 `docker exec -it myapp sh` 進去看。
-- **inspect**：看 container 的所有詳細資料，像退出原因、掛載、IP。
-- **stats**：看 CPU 和記憶體用量。
+- **inspect**：看 container 的所有詳細資料，像退出原因、mount、IP。
+- **stats**：看 CPU 和 memory 用量。

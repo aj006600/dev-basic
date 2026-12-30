@@ -45,7 +45,7 @@ volumes:
 
 在 container 裡，`localhost` 指的是 container 自己。
 
-`ports` 是給**主機和外面**連的。上面的 `db` 沒有寫 `ports`，`api` 一樣連得到，外面則連不到，比較安全。
+`ports` 是給 **host 和外面**連的。上面的 `db` 沒有寫 `ports`，`api` 一樣連得到，外面則連不到，比較安全。
 
 ## 4.3 啟動順序
 
@@ -56,7 +56,7 @@ volumes:
 - **retries**：連續失敗幾次算 unhealthy。
 - **start_period**：啟動的緩衝時間，這段時間內失敗不算次數。載入很慢的服務（像 LLM）要設長一點。
 
-`depends_on` 只在執行 `docker compose up` 這類指令時有用。機器重開後，container 是 Docker 依 `restart` 設定拉起來的，不會照這個順序，所以程式自己也要能重試連線。
+`depends_on` 只在執行 `docker compose up` 這類指令時有用。機器重開後，container 是 Docker 依 `restart` 設定拉起來的，不會照這個順序，所以程式自己也要能 retry。
 
 ## 4.4 常用指令
 
@@ -71,5 +71,5 @@ volumes:
 |---|---|---|
 | 管理範圍 | 一台機器 | 很多台機器 |
 | 設定 | 簡單 | 較複雜 |
-| 自動擴充、滾動更新 | 沒有 | 有 |
-| 適合 | 本機開發、小型部署 | 正式環境 |
+| autoscaling、rolling update | 沒有 | 有 |
+| 適合 | 本機開發、小型部署 | production |
