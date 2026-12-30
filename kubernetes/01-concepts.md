@@ -6,6 +6,34 @@
 
 **cluster 裡有很多 node，node 上跑 Pod，Pod 裡面是 container。**
 
+```mermaid
+flowchart LR
+    user["kubectl"] -->|"送出 YAML"| cp
+    subgraph cluster["cluster"]
+        cp["control plane"]
+        subgraph node1["node"]
+            subgraph pod1["Pod"]
+                a1["container A"]
+            end
+            subgraph pod2["Pod"]
+                b1["container B"]
+            end
+        end
+        subgraph node2["node"]
+            subgraph pod3["Pod"]
+                a2["container A"]
+            end
+            subgraph pod4["Pod"]
+                c1["container C"]
+            end
+        end
+        cp -->|"分配 Pod"| node1
+        cp -->|"分配 Pod"| node2
+    end
+```
+
+你只說要跑哪些 container、各要幾個，**跑在哪個 node 由 K8s 決定**。圖中的 container A 要兩個，就被分到兩個 node。
+
 - **cluster**：一整組由 K8s 管理的機器。
 - **control plane**：cluster 的大腦，接收 `kubectl` 送來的 request，決定 Pod 要跑在哪個 node，並維持想要的狀態。
 - **node**（worker）：實際跑 Pod 的機器。
@@ -23,7 +51,26 @@
 | node | **kubelet** | 把分配到這個 node 的 Pod 跑起來，並回報狀態 |
 | node | **kube-proxy** | 設定網路規則，把連到 Service 的流量轉給 Pod |
 
-`kubectl apply` 一個 Deployment 之後：API server 把它存進 etcd → controller manager 建立 Pod 物件 → scheduler 選 node → 那個 node 的 kubelet 拉 image、啟動 container。
+`kubectl apply` 一個 Deployment 之後：
+
+```mermaid
+sequenceDiagram
+    participant U as kubectl
+    participant A as API server
+    participant E as etcd
+    participant C as controller manager
+    participant S as scheduler
+    participant K as kubelet
+    U->>A: 送出 Deployment
+    A->>E: 存起來
+    C->>A: 建立 Pod 物件
+    S->>A: 選好 node
+    K->>A: 發現有 Pod 分配給自己
+    K->>K: 拉 image、啟動 container
+    K->>A: 回報 Pod 狀態
+```
+
+**每個元件都只跟 API server 溝通**，不會直接找對方；只有 API server 會讀寫 etcd。
 
 ## 1.3 K8s 幫你做什麼
 

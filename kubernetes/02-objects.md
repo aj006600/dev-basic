@@ -4,9 +4,19 @@
 
 ## 2.1 流量怎麼進來
 
-```text
-使用者 → Ingress → Service → Pod（由 Deployment 管理）
+```mermaid
+flowchart LR
+    user["使用者"] --> ing["Ingress"]
+    ing --> svc["Service"]
+    svc --> pods
+    subgraph pods["一組相同的 Pod"]
+        p1["Pod"]
+        p2["Pod"]
+    end
+    dep["Deployment"] -.->|"管理"| pods
 ```
+
+實線是流量，虛線是管理關係。流量不會經過 Deployment。
 
 - **Deployment**：管理一組相同的 Pod，負責維持數量、更新版本和 rollback。平常不會直接建 Pod，而是建 Deployment。
 - **Service**：給一組 Pod 一個固定的位址，並把流量分給它們。Pod 換掉 IP 就變了，所以要透過 Service 連。
