@@ -47,13 +47,38 @@ volumes:
 
 `ports` 是給 **host 和外面**連的。上面的 `db` 沒有寫 `ports`，`api` 一樣連得到，外面則連不到，比較安全。
 
-## 4.3 啟動順序
+## 4.3 啟動順序：`depends_on` 和 `healthcheck`
 
-**只寫 `depends_on: [db]`，只會等 container 啟動，不會等裡面的服務準備好。** 要等它真的能用，就搭配 `healthcheck` 和 `condition: service_healthy`。
+**container 啟動了，不代表裡面的服務準備好了。** 資料庫要初始化，LLM 要載入模型，這段時間連過去都會失敗。所以要三個設定一起用：
 
-`start_period` 是啟動的緩衝時間，這段時間內失敗不算次數。載入很慢的服務（像 LLM）要設長一點。
+| 設定 | 寫在哪 | 做什麼 |
+|---|---|---|
+| `healthcheck` | 被等的服務（`db`） | 定期執行一個指令，檢查服務能不能用 |
+| `depends_on` | 要等的服務（`api`） | 指定要等誰 |
+| `condition: service_healthy` | `depends_on` 底下 | 等到對方的 healthcheck 通過才啟動 |
 
-`depends_on` 只在執行 `docker compose up` 這類指令時有用。機器重開後，container 是 Docker 依 `restart` 設定拉起來的，不會照這個順序，所以程式自己也要能 retry。
+最常見的錯是只寫 `depends_on: [db]`：只會等 `db` 的 container 啟動，**不會等資料庫準備好**，`api` 一樣可能連不到。
+
+`healthcheck` 的參數，以 4.1 的 `db` 為例：
+
+| 參數 | 意思 |
+|---|---|
+| `test` | 用來檢查的指令，成功就是 healthy |
+| `interval: 5s` | 每 5 秒檢查一次 |
+| `timeout: 3s` | 一次檢查超過 3 秒就算失敗 |
+| `retries: 5` | **連續**失敗 5 次就變成 unhealthy |
+| `start_period: 10s` | 剛啟動的 10 秒是緩衝時間，失敗不算次數；提早成功就直接變成 healthy |
+
+**啟動很慢的服務，`start_period` 要設長**，像 LLM 載入要好幾分鐘。設太短的話，還在載入就被判定 unhealthy，等它的服務也不會啟動，`docker compose up` 會直接報錯：
+
+```text
+dependency failed to start: container myapp-db-1 is unhealthy
+```
+
+還有兩個限制：
+
+- **unhealthy 不會自動重啟**：`restart` 只在 container 停掉時有用。K8s 的 liveness probe 才會因為檢查失敗而重啟。
+- **機器重開時不照這個順序**：`depends_on` 只在執行 `docker compose up` 這類指令時有用，所以程式自己也要能 retry。
 
 ## 4.4 常用指令
 
