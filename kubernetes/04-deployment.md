@@ -25,6 +25,16 @@ kubectl rollout undo deployment/myapp      # 退回上一版
 
 **共用的設定放 `base`，dev、prod 只寫自己不一樣的地方（overlay）**，像 image 版本、Pod 數量。
 
+```text
+base/
+  deployment.yaml
+  service.yaml
+  kustomization.yaml
+overlays/
+  dev/kustomization.yaml
+  prod/kustomization.yaml
+```
+
 用 `kubectl apply -k overlays/prod` 套用。另一個常見的工具是 **Helm**，用 template 加參數產生 YAML，常用來安裝別人包好的服務。
 
 ## 4.4 GitOps 和 Argo CD
