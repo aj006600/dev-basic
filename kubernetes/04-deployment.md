@@ -23,30 +23,7 @@ kubectl rollout undo deployment/myapp      # 退回上一版
 
 ## 4.3 多個環境：Kustomize
 
-**共用的設定放 `base`，dev、prod 只寫自己不一樣的地方（overlay）。**
-
-```text
-base/
-  deployment.yaml
-  service.yaml
-  kustomization.yaml
-overlays/
-  dev/kustomization.yaml
-  prod/kustomization.yaml
-```
-
-`overlays/prod/kustomization.yaml`：
-
-```yaml
-resources:
-  - ../../base
-images:
-  - name: myapp
-    newTag: "1.1"
-replicas:
-  - name: myapp
-    count: 3
-```
+**共用的設定放 `base`，dev、prod 只寫自己不一樣的地方（overlay）**，像 image 版本、Pod 數量。
 
 用 `kubectl apply -k overlays/prod` 套用。另一個常見的工具是 **Helm**，用 template 加參數產生 YAML，常用來安裝別人包好的服務。
 
