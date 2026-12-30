@@ -45,7 +45,7 @@ LLM 逐字輸出常用 SSE：使用者送出問題後，只需要 server 一直�
 
 ## 3.4 Synchronous call 和 message queue
 
-| | synchronous call（REST、gRPC） | message queue（Kafka、NATS） |
+| | synchronous call（REST、gRPC） | message queue（RabbitMQ、Kafka、NATS） |
 |---|---|---|
 | 流程 | 送出後等對方回應 | message 交出去就繼續做別的事 |
 | 對方掛了 | 呼叫會失敗 | 有保存 message 的話，恢復後可以繼續處理 |
@@ -54,13 +54,16 @@ LLM 逐字輸出常用 SSE：使用者送出問題後，只需要 server 一直�
 
 **pub/sub**：publisher 把 message 發到某個 topic，有訂閱的 subscriber 都會收到，雙方不需要知道對方是誰。
 
-## 3.5 NATS 和 Kafka
+## 3.5 RabbitMQ、Kafka 和 NATS
 
-| | NATS | Kafka |
-|---|---|---|
-| 定位 | 輕量、低 latency 的 message 傳遞 | 保存大量 event，可以重複讀取 |
-| 保存 message | 預設不保存，要開 **JetStream** | 預設就會保存一段時間 |
-| 適合 | microservice 溝通、IoT、即時指令 | data pipeline、log、event 紀錄 |
+**RabbitMQ 像待辦清單，做完就劃掉；Kafka 像日誌本，讀完還留著；NATS 主打輕量、低 latency。**
+
+| | RabbitMQ | Kafka | NATS |
+|---|---|---|---|
+| 定位 | 把工作分派給 worker | 保存大量 event，可以重複讀取 | 輕量、低 latency 的 message 傳遞 |
+| 保存 message | 處理完通常就從 queue 刪除 | 處理完還留著，到保存期限才刪 | 預設不保存，要開 **JetStream** |
+| 強項 | routing 靈活，可以依規則送到不同的 queue | throughput 高，可以重播 | 簡單、快 |
+| 適合 | 背景工作，像寄信、產生報表 | data pipeline、log、event 紀錄 | microservice 溝通、IoT、即時指令 |
 
 基本的 NATS（Core NATS）只送給當下在線的 subscriber，**離線時的 message 就收不到了**。不能遺失的 message 要用 JetStream。
 
