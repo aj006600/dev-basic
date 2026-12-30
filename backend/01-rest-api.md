@@ -84,3 +84,35 @@ async def get_user(user_id: int):
 JWT 的有效時間通常設短一點，過期再用 **refresh token** 換新的，這樣外洩時影響比較小。
 
 最常見的錯是把密碼等機密放進 JWT。一般的 JWT **只有簽名，沒有加密**：別人改不了內容，但拿到 token 就看得到內容。
+
+## 1.7 Middleware
+
+這個詞有兩種意思：
+
+- **系統的 middleware**（中介軟體）：應用程式共用的基礎服務，像 Redis、Kafka、NATS，見[第 3 章](03-service-communication.md)和[第 4 章](04-redis.md)。
+- **Web 框架的 middleware**：**每個請求進來、回應出去時都會經過的一層程式**。下面講的是這種。
+
+記錄每個請求花了多久：
+
+```python
+import time
+from fastapi import FastAPI, Request
+
+app = FastAPI()
+
+@app.middleware("http")
+async def log_time(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)    # 交給後面的 endpoint 處理
+    ms = (time.perf_counter() - start) * 1000
+    print(f"{request.method} {request.url.path} {response.status_code} {ms:.1f} ms")
+    return response
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+```
+
+`call_next` 之前的程式在請求進來時執行，之後的在回應出去前執行。
+
+適合放**每個請求都要做的事**，像 log、計時、CORS。只有部分 endpoint 需要的，像檢查管理員權限，用 FastAPI 的 `Depends` 比較適合。
