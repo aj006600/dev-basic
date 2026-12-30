@@ -15,13 +15,17 @@ COPY . .
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
+最常用的：
+
 - **FROM**：指定 base image。
 - **WORKDIR**：設定之後指令的 working directory。
 - **COPY**：把本機的檔案複製進 image。`ADD` 也能複製，還會自動解壓縮本機的 tar 檔、下載網址；平常用 `COPY` 就好，行為比較單純。
 - **RUN**：**build 的時候**執行，通常用來安裝 package。
 - **CMD**：**container 啟動的時候**執行的預設指令。
 - **ENV**：設定 environment variable。密碼和 API key 不要寫在這裡，會留在 image 裡。
-- **EXPOSE**：註明 container 用哪個 port，只是說明，真的要對外開放得在 `run` 時加 `-p`。
+
+知道就好：
+
 - **USER**：指定用哪個使用者執行。預設是 root，production 應該換成一般使用者，程式被入侵時影響比較小。
 
 ## 2.2 layer cache：順序為什麼重要
@@ -41,7 +45,7 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 | CMD | 整個被換掉 |
 | ENTRYPOINT | 保留，接的東西變成它的參數 |
 
-兩個一起用時，CMD 會變成 ENTRYPOINT 的預設參數。ENTRYPOINT 也不是完全不能換，加 `--entrypoint` 就可以。
+兩個一起用時，CMD 會變成 ENTRYPOINT 的預設參數。
 
 ## 2.4 怎麼把 image 做小
 
