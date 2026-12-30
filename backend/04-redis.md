@@ -87,5 +87,3 @@ DB 更新了，cache 可能還是舊的。常見做法是**先更新 DB，再刪
 - **為什麼快**：資料在 memory，data structure 簡單，而且主要用單一 thread 執行指令，省去 lock 的成本。單一指令也因此是 atomic。
 - **會不會不見**：可以開啟 persistence。**RDB** 定期存 snapshot，**AOF** 記錄每個寫入指令。但當掉時還是可能遺失最後一小段資料，所以重要資料要以 DB 為準。
 - **memory 滿了**：看設定的 eviction policy。當 cache 用時常設 `allkeys-lru`，優先淘汰最久沒用的 key。
-
-最常見的錯是在 production 用 `KEYS *` 找 key，它會掃過全部的 key，期間其他指令都要等。改用 `SCAN` 分批找。
