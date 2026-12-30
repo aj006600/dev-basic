@@ -69,3 +69,18 @@ async def get_user(user_id: int):
 ## 1.5 stateless
 
 **server 不記得上一個請求，每個請求都要帶齊需要的資訊**，像 token。這樣請求送到哪一台 server 都能處理，才容易加機器。需要共用的狀態放在 DB 或 Redis，不要放在 server 的記憶體。
+
+## 1.6 登入驗證：session 和 JWT
+
+**session 把登入狀態存在 server，JWT 把使用者資訊簽名後交給 client 自己帶著。**
+
+| | session | JWT |
+|---|---|---|
+| client 帶什麼 | 一個 session ID，通常放在 cookie | 整個 token，常放在 `Authorization: Bearer <token>` |
+| server 怎麼確認 | 用 ID 去查 session，像查 Redis | 驗證簽名和過期時間，不用查 |
+| 強制登出 | 容易，刪掉 session 就好 | 較難，過期前都有效 |
+| 適合 | 一般網站 | API、多個服務之間 |
+
+JWT 的有效時間通常設短一點，過期再用 **refresh token** 換新的，這樣外洩時影響比較小。
+
+最常見的錯是把密碼等機密放進 JWT。一般的 JWT **只有簽名，沒有加密**：別人改不了內容，但拿到 token 就看得到內容。

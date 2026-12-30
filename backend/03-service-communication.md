@@ -30,7 +30,20 @@ three-way handshake：client 送 `SYN` → server 回 `SYN-ACK` → client 送 `
 | 瀏覽器 | 直接能用 | 不能直接用，要透過 gRPC-Web |
 | 適合 | 對外的 API | 內部服務之間，要求低延遲 |
 
-## 3.3 同步呼叫和 message queue
+## 3.3 SSE 和 WebSocket
+
+**一般的 HTTP 是 client 問一次、server 答一次。server 要持續推資料給瀏覽器時，就用 SSE 或 WebSocket。**
+
+| | SSE | WebSocket |
+|---|---|---|
+| 方向 | 單向，server → client | 雙向 |
+| 協定 | 一般的 HTTP | 先用 HTTP 建立，再升級成 WebSocket |
+| 斷線重連 | 瀏覽器的 `EventSource` 內建 | 要自己處理 |
+| 適合 | LLM 逐字輸出、通知、進度 | 聊天室、多人協作、遊戲 |
+
+LLM 逐字輸出常用 SSE：使用者送出問題後，只需要 server 一直把文字推回來，單向就夠了，也比 WebSocket 簡單。
+
+## 3.4 同步呼叫和 message queue
 
 | | 同步呼叫（REST、gRPC） | message queue（Kafka、NATS） |
 |---|---|---|
@@ -41,7 +54,7 @@ three-way handshake：client 送 `SYN` → server 回 `SYN-ACK` → client 送 `
 
 **pub/sub**：publisher 把訊息發到某個主題，有訂閱的 subscriber 都會收到，雙方不需要知道對方是誰。
 
-## 3.4 NATS 和 Kafka
+## 3.5 NATS 和 Kafka
 
 | | NATS | Kafka |
 |---|---|---|
@@ -51,7 +64,7 @@ three-way handshake：client 送 `SYN` → server 回 `SYN-ACK` → client 送 `
 
 基本的 NATS（Core NATS）只送給當下在線的 subscriber，**離線時的訊息就收不到了**。不能遺失的訊息要用 JetStream。
 
-## 3.5 訊息會不會重複
+## 3.6 訊息會不會重複
 
 - **at-most-once**：最多送一次，可能遺失。Core NATS 是這種。
 - **at-least-once**：至少送一次，不會遺失但**可能重複**。最常用。
