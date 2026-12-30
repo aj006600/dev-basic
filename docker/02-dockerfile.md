@@ -54,14 +54,19 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 - 用 **multi-stage build**：前一個階段負責安裝和 compile，最後只把需要的結果複製到乾淨的 image。
 
 ```dockerfile
+# 第一階段：安裝 package，取名叫 builder
 FROM python:3.13-slim AS builder
+# 建立 virtual environment，package 都會裝在 /venv
 RUN python -m venv /venv
 COPY requirements.txt .
 RUN /venv/bin/pip install --no-cache-dir -r requirements.txt
 
+# 第二階段：從乾淨的 image 重新開始，這才是最後的 image
 FROM python:3.13-slim
 WORKDIR /app
+# 只從 builder 拿裝好的 /venv
 COPY --from=builder /venv /venv
+# 複製自己的程式碼
 COPY . .
 CMD ["/venv/bin/uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
