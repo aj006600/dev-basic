@@ -51,24 +51,7 @@ flowchart LR
 | node | **kubelet** | 把分配到這個 node 的 Pod 跑起來，並回報狀態 |
 | node | **kube-proxy** | 設定網路規則，把連到 Service 的流量轉給 Pod |
 
-`kubectl apply` 一個 Deployment 之後：
-
-```mermaid
-sequenceDiagram
-    participant U as kubectl
-    participant A as API server
-    participant E as etcd
-    participant C as controller manager
-    participant S as scheduler
-    participant K as kubelet
-    U->>A: 送出 Deployment
-    A->>E: 存起來
-    C->>A: 建立 Pod 物件
-    S->>A: 選好 node
-    K->>A: 發現有 Pod 分配給自己
-    K->>K: 拉 image、啟動 container
-    K->>A: 回報 Pod 狀態
-```
+`kubectl apply` 一個 Deployment 之後：API server 把它存進 etcd → controller manager 建立 Pod 物件 → scheduler 選 node → 那個 node 的 kubelet 拉 image、啟動 container。
 
 **每個元件都只跟 API server 溝通**，不會直接找對方；只有 API server 會讀寫 etcd。
 
