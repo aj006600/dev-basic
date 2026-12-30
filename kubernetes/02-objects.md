@@ -22,7 +22,7 @@ flowchart LR
 - **Service**：給一組 Pod 一個固定的位址，並把流量分給它們。Pod 換掉 IP 就變了，所以要透過 Service 連。
 - **Ingress**：HTTP/HTTPS 的對外入口，依 domain 或 path 把流量轉給不同的 Service。cluster 要先裝 Ingress controller 才會生效。
 
-Deployment 不是直接管 Pod，中間還有一層 **ReplicaSet**：Deployment → ReplicaSet → Pod。ReplicaSet 負責維持 Pod 的數量；每次改版，Deployment 會建一個新的 ReplicaSet，舊的縮到 0 但留著，所以能 rollback。平常不用自己建 ReplicaSet。
+Deployment 透過 **ReplicaSet** 維持 Pod 的數量，舊版的 ReplicaSet 會留著，所以能 rollback。
 
 ## 2.2 Deployment 加 Service 的最小範例
 

@@ -38,12 +38,6 @@
 2. **Service**：`kubectl get endpointslices -l kubernetes.io/service-name=<service>`，看有沒有對應到 Pod。沒有的話，通常是 **label 沒對上**，或 Pod 還沒 ready。
 3. **Ingress**：domain、path、Service 名稱和 port 有沒有寫對，最後看 firewall。
 
-舊的寫法是 `kubectl get endpoints`，從 K8s 1.33 起標示為 deprecated。
-
 ## 6.6 本機正常，上線就壞
 
 依序比對：environment variable 和 Secret、config file、image 版本、網路 permission、資源限制。
-
-## 6.7 沒有外網的環境怎麼部署
-
-在有網路的地方用 `docker save` 匯出 image，帶進去用 `docker load` 載入，再推到內部的 registry，YAML 的 image 改成內部 registry 的位址。

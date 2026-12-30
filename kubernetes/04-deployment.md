@@ -54,7 +54,4 @@ replicas:
 
 **把 YAML 放在 git，由工具自動讓 cluster 和 git 保持一致。** Argo CD 是常見的工具。
 
-- **OutOfSync**：cluster 和 git 不一樣，還沒套用或套用失敗，看 sync 的 error message。
-- **Synced 但 Degraded**：YAML 套用了，但服務不正常，照[第 6 章](06-troubleshooting.md)查 Pod。
-
 rollback 要改 git，不要直接改 cluster：git 沒改，兩邊就不一致，開了 self-heal 還會被改回來。
